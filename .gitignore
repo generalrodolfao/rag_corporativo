@@ -1,0 +1,9 @@
+.venv/
+chroma_db/
+structured.db
+__pycache__/
+*.pyc
+.DS_Store
+.env
+/tmp/rag.log
+data/

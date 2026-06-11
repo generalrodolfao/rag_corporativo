@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG Corporativo — Apresentação</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --color-primary: #FF6B00;
+    --color-secondary: #0055FF;
+    --color-accent: #2979FF;
+    --color-background: #0D0D0D;
+    --color-surface: #1A1A1A;
+    --color-surface-2: #242424;
+    --color-border: #333333;
+    --color-text: #F5F5F5;
+    --color-text-muted: #999999;
+    --color-orange: #FF6B00;
+    --color-orange-light: #FF8C38;
+    --color-blue: #0055FF;
+    --color-blue-light: #4D8CFF;
+    --gradient-primary: linear-gradient(135deg, #FF6B00, #FF8C38);
+    --gradient-accent: linear-gradient(135deg, #0055FF, #4D8CFF);
+    --gradient-duo: linear-gradient(135deg, #FF6B00, #0055FF);
+    --gradient-warm: linear-gradient(135deg, #FF6B00, #FF4500);
+    --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide-deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  @media (min-width: 769px) {
+    .slide-deck {
+      max-width: calc(100vh * 16 / 9);
+      max-height: calc(100vw * 9 / 16);
+      margin: auto;
+      position: absolute;
+      inset: 0;
+    }
+  }
+  .slide {
+    position: absolute;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease;
+    background: var(--color-background);
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; visibility: visible; }
+  .slide-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .slide-content::-webkit-scrollbar { width: 4px; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+  h1, h2 { font-family: var(--font-heading); }
+  .slide-title {
+    font-size: clamp(36px, 6vw, 72px);
+    background: var(--gradient-duo);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .slide-subtitle {
+    font-size: clamp(18px, 2vw, 28px);
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+  h2 {
+    font-size: clamp(24px, 3.5vw, 44px);
+    background: var(--gradient-duo);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+  }
+  h3 { font-size: clamp(16px, 1.8vw, 22px); color: var(--color-primary); margin-bottom: 12px; }
+  p, li { font-size: clamp(14px, 1.4vw, 20px); line-height: 1.7; color: var(--color-text); }
+  .text-muted { color: var(--color-text-muted); }
+
+  /* Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+    width: 100%;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    width: 100%;
+  }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .slide { padding: 32px 24px; }
+  }
+  @media (max-width: 480px) {
+    .slide { padding: 24px 16px; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: .2s;
+  }
+  .card:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+  .card .icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .card h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: var(--color-text-muted); }
+
+  .card-accent {
+    border-top: 3px solid var(--color-primary);
+  }
+  .card-accent.blue { border-top-color: var(--color-blue); }
+  .card-accent.duo { border-top-color: #FF6B00; border-image: linear-gradient(90deg, #FF6B00, #0055FF) 1; border-top-style: solid; }
+
+  /* Metrics */
+  .metric {
+    text-align: center;
+    padding: 20px;
+  }
+  .metric .number {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 700;
+    font-family: var(--font-heading);
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .metric .number.blue { background: var(--gradient-accent); -webkit-background-clip: text; background-clip: text; }
+  .metric .number.duo { background: var(--gradient-duo); -webkit-background-clip: text; background-clip: text; }
+  .metric .label { font-size: 14px; color: var(--color-text-muted); margin-top: 4px; }
+
+  /* Diagram */
+  .diagram-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .diagram-flow .node {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 100px;
+  }
+  .diagram-flow .node.primary { border-color: var(--color-primary); background: rgba(255,107,0,.12); }
+  .diagram-flow .node.blue { border-color: var(--color-blue); background: rgba(0,85,255,.12); }
+  .diagram-flow .arrow { font-size: 22px; color: var(--color-text-muted); }
+
+  /* Architecture diagram */
+  .arch {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .arch-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .arch-layer .title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--color-text-muted);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .arch-block {
+    background: var(--color-surface-2);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 12px;
+    border-left: 3px solid var(--color-primary);
+  }
+  .arch-block.blue { border-left-color: var(--color-blue); }
+  .arch-block.duo { border-left-color: transparent; border-image: linear-gradient(180deg, #FF6B00, #0055FF) 1; }
+  .arch-block.orange { border-left-color: #FF4500; }
+
+  /* Code / File tree */
+  .file-tree {
+    text-align: left;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 2;
+    background: var(--color-surface);
+    border-radius: 12px;
+    padding: 24px 28px;
+    border: 1px solid var(--color-border);
+  }
+  .file-tree .dir { color: var(--color-orange-light); }
+  .file-tree .file { color: var(--color-text-muted); }
+  .file-tree .highlight { color: var(--color-orange-light); font-weight: 600; }
+
+  /* List with bullets */
+  .list-left {
+    text-align: left;
+    width: 100%;
+  }
+  .list-left li {
+    margin-bottom: 10px;
+    list-style: none;
+    padding-left: 24px;
+    position: relative;
+  }
+  .list-left li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+  .list-left li.blue::before { background: var(--color-blue); }
+  .list-left li.duo::before { background: var(--color-primary); }
+
+  /* Chart container */
+  .chart-container {
+    width: min(90%, 500px);
+    height: clamp(180px, 35vh, 300px);
+    margin: 0 auto;
+  }
+
+  /* Logo / Tag */
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(255,107,0,.15);
+    color: var(--color-primary);
+    margin: 2px;
+  }
+  .tag.blue { background: rgba(0,85,255,.15); color: var(--color-blue); }
+  .tag.light { background: rgba(255,255,255,.1); color: var(--color-text); }
+
+  /* Progress */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FF6B00, #0055FF);
+    transition: width 0.3s;
+    z-index: 1000;
+  }
+  .nav-controls {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 1000;
+  }
+  .nav-btn {
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    transition: .2s;
+  }
+  .nav-btn:hover { border-color: var(--color-primary); background: var(--color-surface); box-shadow: 0 0 12px rgba(255,107,0,.3); }
+  .slide-counter { color: var(--color-text-muted); font-size: 13px; }
+
+  /* Animations */
+  .animate-fade-up {
+    animation: fadeUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-stagger > * {
+    opacity: 0;
+    animation: fadeUp 0.5s ease-out forwards;
+  }
+  .animate-stagger > *:nth-child(1) { animation-delay: 0.1s; }
+  .animate-stagger > *:nth-child(2) { animation-delay: 0.2s; }
+  .animate-stagger > *:nth-child(3) { animation-delay: 0.3s; }
+  .animate-stagger > *:nth-child(4) { animation-delay: 0.4s; }
+  .animate-stagger > *:nth-child(5) { animation-delay: 0.5s; }
+  .animate-stagger > *:nth-child(6) { animation-delay: 0.6s; }
+  .animate-stagger > *:nth-child(7) { animation-delay: 0.7s; }
+  .animate-stagger > *:nth-child(8) { animation-delay: 0.8s; }
+
+  .animate-scale {
+    animation: scaleIn 0.5s ease-out forwards;
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .active .delayed-1 { animation-delay: 0.1s; }
+  .active .delayed-2 { animation-delay: 0.2s; }
+  .active .delayed-3 { animation-delay: 0.3s; }
+  .active .delayed-4 { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slide-deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active">
+  <div class="slide-content" style="text-align:center;">
+    <div class="animate-scale">
+      <div style="font-size:clamp(48px,8vw,100px);margin-bottom:8px;">🧠</div>
+      <div style="font-size:clamp(12px,1.2vw,16px);font-weight:700;letter-spacing:.15em;color:var(--color-blue);margin-bottom:8px;">DATA SQUAD</div>
+      <h1 class="slide-title">RAG Corporativo</h1>
+      <p class="slide-subtitle">Agente inteligente para consulta de documentos corporativos<br>com embeddings e modelos open source</p>
+      <div style="margin-top:32px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <span class="tag">LangChain</span>
+        <span class="tag blue">ChromaDB</span>
+        <span class="tag light">Ollama</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag blue">nomic-embed-text</span>
+        <span class="tag light">Llama 3</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: AGENDA -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📋 Agenda</h2>
+    <div class="grid-2 animate-stagger" style="margin-top:8px;">
+      <div class="card card-accent">
+        <div style="font-size:28px;margin-bottom:8px;">🏗️</div>
+        <h4>Arquitetura</h4>
+        <p>Visão geral do sistema e fluxo de dados</p>
+      </div>
+      <div class="card card-accent blue">
+        <div style="font-size:28px;margin-bottom:8px;">📦</div>
+        <h4>Stack Tecnológica</h4>
+        <p>Ferramentas e bibliotecas utilizadas</p>
+      </div>
+      <div class="card card-accent duo">
+        <div style="font-size:28px;margin-bottom:8px;">📄</div>
+        <h4>Ingestão</h4>
+        <p>PDF, DOCX, HTML, CSV e SQL</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div style="font-size:28px;margin-bottom:8px;">🔍</div>
+        <h4>RAG Pipeline</h4>
+        <p>Embeddings → Retrieval → Geração</p>
+      </div>
+      <div class="card card-accent blue" style="border-top-color:#FF6B00;">
+        <div style="font-size:28px;margin-bottom:8px;">🌐</div>
+        <h4>API & UI</h4>
+        <p>Interface web e endpoints REST</p>
+      </div>
+      <div class="card card-accent duo" style="border-top-color:#0055FF;">
+        <div style="font-size:28px;margin-bottom:8px;">📊</div>
+        <h4>Resultados</h4>
+        <p>30 documentos indexados, queries funcionando</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: VISÃO GERAL -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🎯 Visão Geral</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <h3>O Problema</h3>
+        <ul class="list-left">
+          <li>Documentos corporativos espalhados em PDFs, e-mails, sistemas</li>
+          <li class="blue">Dificuldade de encontrar informações específicas rapidamente</li>
+          <li class="duo">Time perde horas procurando dados em notas fiscais, orçamentos e boletos</li>
+          <li>Informações em PDFs não são pesquisáveis por busca textual simples</li>
+        </ul>
+      </div>
+      <div>
+        <h3>A Solução</h3>
+        <ul class="list-left">
+          <li>Agente RAG que entende o conteúdo dos documentos</li>
+          <li class="blue">Embeddings vetoriais para busca semântica precisa</li>
+          <li class="duo">Respostas em linguagem natural citando as fontes</li>
+          <li>Suporte a múltiplos formatos: PDF, DOCX, HTML, CSV + SQL</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-4 animate-stagger" style="margin-top:24px;">
+      <div class="metric"><div class="number">30</div><div class="label">PDFs Indexados</div></div>
+      <div class="metric"><div class="number blue">3</div><div class="label">Tipos de Documento</div></div>
+      <div class="metric"><div class="number duo">100%</div><div class="label">Open Source</div></div>
+      <div class="metric"><div class="number">768</div><div class="label">Dimensão Embeddings</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: ARQUITETURA -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🏗️ Arquitetura do Sistema</h2>
+    <div class="animate-scale" style="width:100%;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:8px;">
+        <!-- Layer 1: UI -->
+        <div style="text-align:center;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin-bottom:6px;">CAMADA DE APRESENTAÇÃO</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <span style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:10px 20px;font-size:13px;">🌐 Web UI</span>
+            <span style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:10px 20px;font-size:13px;">📱 REST API</span>
+            <span style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:10px 20px;font-size:13px;">📘 Swagger Docs</span>
+          </div>
+        </div>
+        <div style="font-size:20px;color:var(--color-text-muted);">⬇</div>
+        <!-- Layer 2: Application -->
+        <div style="text-align:center;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin-bottom:6px;">CAMADA DE APLICAÇÃO (FastAPI)</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <span style="background:rgba(255,107,0,.12);border:1px solid var(--color-primary);border-radius:8px;padding:10px 16px;font-size:13px;">📄 Ingestão</span>
+            <span style="background:rgba(255,107,0,.12);border:1px solid var(--color-primary);border-radius:8px;padding:10px 16px;font-size:13px;">🔢 Embeddings</span>
+            <span style="background:rgba(255,107,0,.12);border:1px solid var(--color-primary);border-radius:8px;padding:10px 16px;font-size:13px;">🔍 Retrieval</span>
+            <span style="background:rgba(255,107,0,.12);border:1px solid var(--color-primary);border-radius:8px;padding:10px 16px;font-size:13px;">🤖 LLM</span>
+          </div>
+        </div>
+        <div style="font-size:20px;color:var(--color-text-muted);">⬇</div>
+        <!-- Layer 3: Data -->
+        <div style="text-align:center;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin-bottom:6px;">CAMADA DE DADOS</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <span style="background:rgba(0,85,255,.12);border:1px solid var(--color-blue);border-radius:8px;padding:10px 16px;font-size:13px;">🗄️ ChromaDB</span>
+            <span style="background:rgba(0,85,255,.12);border:1px solid var(--color-blue);border-radius:8px;padding:10px 16px;font-size:13px;">📂 PDF/DOCX</span>
+            <span style="background:rgba(0,85,255,.12);border:1px solid var(--color-blue);border-radius:8px;padding:10px 16px;font-size:13px;">🗃️ SQL</span>
+          </div>
+        </div>
+        <div style="font-size:20px;color:var(--color-text-muted);">⬇</div>
+        <!-- Layer 4: Infra -->
+        <div style="text-align:center;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted);margin-bottom:6px;">INFRAESTRUTURA</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <span style="background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:8px;padding:10px 16px;font-size:13px;">🦙 Ollama (local)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: STACK TECNOLÓGICA -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📦 Stack Tecnológica</h2>
+    <div class="grid-3 animate-stagger" style="margin-top:8px;">
+      <div class="card card-accent">
+        <div class="icon">🐍</div>
+        <h4>Python 3.14</h4>
+        <p>Linguagem principal do projeto</p>
+      </div>
+      <div class="card card-accent blue">
+        <div class="icon">⚡</div>
+        <h4>FastAPI + Uvicorn</h4>
+        <p>API REST com documentação Swagger automática</p>
+      </div>
+      <div class="card card-accent duo">
+        <div class="icon">🔗</div>
+        <h4>LangChain</h4>
+        <p>Orquestração do pipeline RAG (loaders, splitters, chains)</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div class="icon">📊</div>
+        <h4>ChromaDB</h4>
+        <p>Banco vetorial open source, persistente e embarcado</p>
+      </div>
+      <div class="card card-accent blue" style="border-top-color:#FF6B00;">
+        <div class="icon">🦙</div>
+        <h4>Ollama</h4>
+        <p>Modelos open source locais: Llama 3 + nomic-embed-text</p>
+      </div>
+      <div class="card card-accent duo" style="border-top-color:#0055FF;">
+        <div class="icon">📄</div>
+        <h4>PyMuPDF + python-docx</h4>
+        <p>Extração de texto de PDFs e documentos Word</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#0055FF;">
+        <div class="icon">🗃️</div>
+        <h4>SQLAlchemy</h4>
+        <p>Conexão com bancos SQL para consultas híbridas</p>
+      </div>
+      <div class="card card-accent blue" style="border-top-color:#FF6B00;">
+        <div class="icon">📈</div>
+        <h4>Chart.js</h4>
+        <p>Visualização de dados nos slides</p>
+      </div>
+      <div class="card card-accent duo" style="border-top-color:#FF6B00;">
+        <div class="icon">📝</div>
+        <h4>Pydantic v2</h4>
+        <p>Validação de schemas e modelos de dados</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: FLUXO RAG -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🔄 Fluxo RAG (Retrieval-Augmented Generation)</h2>
+    <div class="animate-scale" style="width:100%;margin-top:8px;">
+      <div class="diagram-flow">
+        <div class="node primary">📄 Documento</div>
+        <span class="arrow">→</span>
+        <div class="node blue">✂️ Chunking</div>
+        <span class="arrow">→</span>
+        <div class="node primary">🔢 Embeddings</div>
+        <span class="arrow">→</span>
+        <div class="node blue">📊 ChromaDB</div>
+      </div>
+      <div style="height:24px;"></div>
+      <div class="diagram-flow">
+        <div class="node primary">💬 Pergunta</div>
+        <span class="arrow">→</span>
+        <div class="node primary">🔍 Busca Vetorial</div>
+        <span class="arrow">→</span>
+        <div class="node blue">🧩 Contexto</div>
+        <span class="arrow">→</span>
+        <div class="node primary">🤖 Llama 3</div>
+        <span class="arrow">→</span>
+        <div class="node primary">✅ Resposta</div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:20px;">
+      <div style="background:var(--color-surface);border-radius:12px;padding:16px;border:1px solid var(--color-border);">
+        <h3>📥 Indexação</h3>
+        <p style="font-size:14px;">PDF/DOCX → Splitter (1000 chars) → Embeddings (768 dims) → ChromaDB</p>
+      </div>
+      <div style="background:var(--color-surface);border-radius:12px;padding:16px;border:1px solid var(--color-border);">
+        <h3>🔍 Consulta</h3>
+        <p style="font-size:14px;">Pergunta → Embedding → Top-k similar → Contexto + LLM → Resposta com fontes</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: EMBEDDINGS -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🔢 Embeddings — nomic-embed-text</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <div class="card" style="text-align:left;padding:24px;">
+          <h3>O que são Embeddings?</h3>
+          <ul class="list-left" style="margin-top:8px;">
+            <li>Vetores numéricos que representam o significado do texto</li>
+            <li class="blue">Textos similares ficam próximos no espaço vetorial</li>
+            <li class="duo">Modelo: <strong>nomic-embed-text</strong> via Ollama</li>
+            <li>Dimensão: <strong>768</strong> floats por chunk</li>
+          </ul>
+        </div>
+        <div class="card" style="text-align:left;padding:24px;margin-top:8px;">
+          <h3>Modelo</h3>
+          <p style="font-size:14px;"><strong>nomic-embed-text</strong> (137M params, F16)</p>
+          <p style="font-size:14px;">Otimizado para recuperação de informação</p>
+          <p style="font-size:14px;">Latência média: ~50ms por embedding</p>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="embedChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: VECTOR STORE -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📊 ChromaDB — Banco Vetorial</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <ul class="list-left">
+          <li>Banco de dados vetorial <strong>open source</strong> embarcado</li>
+          <li class="blue">Persistência em disco: <code>chroma_db/</code></li>
+          <li class="duo">Busca por similaridade de cosseno (cosine similarity)</li>
+          <li>Suporte a filtros por metadados (fonte, tipo, data)</li>
+          <li class="blue">Coleção: <code>documentos_corporativos</code></li>
+        </ul>
+        <div class="file-tree" style="margin-top:16px;">
+          <span class="dir">📁 chroma_db/</span><br>
+          <span class="file">  ├─ chroma.sqlite3</span><br>
+          <span class="file">  ├─ index/</span><br>
+          <span class="file">  └─ metadata/</span>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="metric"><div class="number">30</div><div class="label">Documentos Indexados</div></div>
+        </div>
+        <div class="card">
+          <div class="metric"><div class="number blue">768d</div><div class="label">Dimensão dos Vetores</div></div>
+        </div>
+        <div style="margin-top:12px;text-align:center;">
+          <p style="font-size:13px;color:var(--color-text-muted);">Busca por similaridade de cosseno:</p>
+          <div style="background:var(--color-surface);border-radius:8px;padding:12px;margin-top:4px;font-family:monospace;font-size:13px;">
+            sim(A,B) = cos(θ) = <span style="color:var(--color-blue);">A·B</span> / <span style="color:var(--color-primary);">|A|·|B|</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: RETRIEVAL -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🔍 Retrieval — Busca Semântica</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <h3>Busca Vetorial</h3>
+        <ul class="list-left">
+          <li>Converte a pergunta em embedding</li>
+          <li class="blue">Busca os top-k chunks mais similares</li>
+          <li class="duo">Retorna chunks com score de relevância</li>
+          <li><strong>k=4</strong> chunks por consulta (configurável)</li>
+        </ul>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px;margin-top:12px;">
+          <p style="font-size:13px;color:var(--color-text-muted);">Exemplo de resultado:</p>
+          <p style="font-size:12px;font-family:monospace;">
+            score: <span style="color:var(--color-blue);">0.524</span> — Nota Fiscal_nota_fiscal_005<br>
+            score: <span style="color:var(--color-blue);">0.496</span> — Orcamento_orcamento_005
+          </p>
+        </div>
+      </div>
+      <div>
+        <h3>Busca Híbrida (+SQL)</h3>
+        <ul class="list-left">
+          <li>Modo opcional: <code>include_sql: true</code></li>
+          <li class="blue">LLM gera query SQL a partir da pergunta</li>
+          <li class="duo">Executa contra banco SQL corporativo</li>
+          <li>Resultados combinados no contexto do LLM</li>
+        </ul>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px;margin-top:12px;">
+          <p style="font-size:13px;color:var(--color-text-muted);">Pipeline de retrieval:</p>
+          <p style="font-size:12px;font-family:monospace;">
+            Pergunta → <span style="color:var(--color-primary);">Embedding</span> → ChromaDB → <span style="color:var(--color-blue);">Top-k</span><br>
+            &nbsp;&nbsp;&nbsp;└→ SQL → <span style="color:var(--color-accent);">ResultSet</span> → Contexto
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: GERAÇÃO LLM -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🤖 Geração — Llama 3 via Ollama</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <div class="card card-accent" style="text-align:left;padding:20px;">
+          <h4 style="color:var(--color-primary);">🦙 Llama 3 (8B)</h4>
+          <ul class="list-left" style="margin-top:8px;">
+            <li>Modelo Meta AI — 8 bilhões de parâmetros</li>
+            <li class="blue">Executado localmente via Ollama</li>
+            <li class="duo">Temperatura: 0.1 (respostas precisas)</li>
+            <li>Máximo: 2048 tokens por resposta</li>
+            <li>Contexto completo: chunks + dados SQL</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card card-accent blue" style="text-align:left;padding:20px;">
+          <h4 style="color:var(--color-blue);">💬 System Prompt</h4>
+          <div style="background:var(--color-background);border-radius:8px;padding:12px;margin-top:8px;font-size:12px;font-family:monospace;line-height:1.6;">
+            Você é um assistente corporativo...<br><br>
+            Diretrizes:<br>
+            1. Responda APENAS com base no contexto<br>
+            2. Se não souber, diga claramente<br>
+            3. Cite as fontes dos documentos<br>
+            4. Tom profissional e objetivo<br>
+            5. Responda em português
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: INGESTÃO -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📄 Ingestão de Documentos</h2>
+    <div class="grid-3 animate-stagger" style="margin-top:8px;">
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div class="icon">📕</div>
+        <h4>Notas Fiscais</h4>
+        <p>10 PDFs com NF-es (valores, ICMS, CFOP, itens)</p>
+        <div style="margin-top:8px;"><span class="tag">PyMuPDF</span></div>
+      </div>
+      <div class="card card-accent blue">
+        <div class="icon">📋</div>
+        <h4>Orçamentos</h4>
+        <p>10 PDFs com propostas comerciais completas</p>
+        <div style="margin-top:8px;"><span class="tag">PyMuPDF</span></div>
+      </div>
+      <div class="card card-accent duo">
+        <div class="icon">🏦</div>
+        <h4>Boletos</h4>
+        <p>10 PDFs com dados bancários e código de barras</p>
+        <div style="margin-top:8px;"><span class="tag">PyMuPDF</span></div>
+      </div>
+    </div>
+    <div class="grid-3 animate-stagger" style="margin-top:8px;">
+      <div class="card card-accent" style="border-top-color:#0055FF;">
+        <div class="icon">📝</div>
+        <h4>DOCX</h4>
+        <p>Documentos Word corporativos</p>
+        <div style="margin-top:8px;"><span class="tag blue">docx2txt</span></div>
+      </div>
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div class="icon">🌐</div>
+        <h4>HTML</h4>
+        <p>Páginas web, intranet, wikis</p>
+        <div style="margin-top:8px;"><span class="tag light">UnstructuredHTML</span></div>
+      </div>
+      <div class="card card-accent" style="border-top-color:#0055FF;">
+        <div class="icon">🗃️</div>
+        <h4>CSV + SQL</h4>
+        <p>Planilhas e bancos relacionais</p>
+        <div style="margin-top:8px;"><span class="tag">SQLAlchemy</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px;">
+      <span class="tag">Chunk size: 1000 chars</span>
+      <span class="tag blue">Overlap: 200 chars</span>
+      <span class="tag light">Splitter: RecursiveCharacterTextSplitter</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: ESTRUTURA DO PROJETO -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📁 Estrutura do Projeto</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <div class="file-tree">
+          <span class="dir">📁 rag_corporativo/</span><br>
+          <span class="dir"> ├─ 📁 app/</span><br>
+          <span class="file"> │  ├─ <span class="highlight">main.py</span>        # FastAPI server</span><br>
+          <span class="file"> │  ├─ config.py        # Settings</span><br>
+          <span class="file"> │  ├─ 📁 api/</span><br>
+          <span class="file"> │  │  └─ routes.py     # Endpoints</span><br>
+          <span class="file"> │  ├─ 📁 ingestion/   # Loaders + SQL</span><br>
+          <span class="file"> │  ├─ 📁 embeddings/   # Ollama provider</span><br>
+          <span class="file"> │  ├─ 📁 vector_store/ # ChromaDB</span><br>
+          <span class="file"> │  ├─ 📁 retrieval/    # Search logic</span><br>
+          <span class="file"> │  ├─ 📁 generation/   # LLM</span><br>
+          <span class="file"> │  ├─ 📁 models/       # Schemas</span><br>
+          <span class="file"> │  └─ 📁 static/       # Web UI</span><br>
+          <span class="dir"> ├─ 📁 data/</span><br>
+          <span class="file"> │  ├─ 📁 notas_fiscais/</span><br>
+          <span class="file"> │  ├─ 📁 orcamentos/</span><br>
+          <span class="file"> │  └─ 📁 boletos/</span><br>
+          <span class="file"> ├─ 📁 chroma_db/       # Índice vetorial</span><br>
+          <span class="file"> ├─ 📁 scripts/         # Utilitários</span><br>
+          <span class="file"> ├─ requirements.txt</span><br>
+          <span class="file"> └─ run.sh             # Inicialização</span>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="text-align:left;padding:20px;">
+          <h3>Princípios</h3>
+          <ul class="list-left" style="margin-top:8px;">
+            <li><strong>Modular:</strong> cada etapa do pipeline em módulo separado</li>
+            <li class="blue"><strong>Configurável:</strong> tudo via variáveis de ambiente</li>
+            <li class="duo"><strong>Extensível:</strong> adicione novos loaders facilmente</li>
+            <li><strong>Persistente:</strong> ChromaDB salva em disco</li>
+          </ul>
+        </div>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:16px;margin-top:8px;">
+          <p style="font-size:14px;color:var(--color-text-muted);">📦 Total:</p>
+          <p style="font-size:13px;">19 arquivos Python | 1 HTML | 30 PDFs</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: API REST -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🌐 API REST — Endpoints</h2>
+    <div style="width:100%;margin-top:8px;">
+      <div style="display:grid;gap:8px;">
+        <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);border-radius:8px;padding:12px 16px;">
+          <span style="background:var(--color-blue);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">GET</span>
+          <code style="font-size:14px;">/health</code>
+          <span style="font-size:13px;color:var(--color-text-muted);">Status da stack (Ollama, Chroma, fontes)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);border-radius:8px;padding:12px 16px;">
+          <span style="background:var(--color-primary);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">POST</span>
+          <code style="font-size:14px;">/ingest</code>
+          <span style="font-size:13px;color:var(--color-text-muted);">Indexa documentos (PDF, DOCX, HTML, CSV)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);border-radius:8px;padding:12px 16px;">
+          <span style="background:var(--color-primary);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">POST</span>
+          <code style="font-size:14px;">/query</code>
+          <span style="font-size:13px;color:var(--color-text-muted);">Pergunta → RAG → resposta + fontes</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);border-radius:8px;padding:12px 16px;">
+          <span style="background:var(--color-blue);color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">GET</span>
+          <code style="font-size:14px;">/sources</code>
+          <span style="font-size:13px;color:var(--color-text-muted);">Lista fontes indexadas</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:var(--color-surface);border-radius:8px;padding:12px 16px;">
+          <span style="background:#FF4500;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">DEL</span>
+          <code style="font-size:14px;">/sources</code>
+          <span style="font-size:13px;color:var(--color-text-muted);">Limpa toda a base</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 14: INTERFACE WEB -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🖥️ Interface Web</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <div class="card card-accent" style="text-align:left;padding:20px;">
+          <h3>💬 Chat</h3>
+          <ul class="list-left">
+            <li>Pergunte em linguagem natural</li>
+            <li class="blue">Respostas com citação das fontes</li>
+            <li class="duo">Score de relevância por documento</li>
+            <li>Histórico da conversa</li>
+          </ul>
+        </div>
+        <div class="card card-accent blue" style="text-align:left;padding:20px;margin-top:8px;">
+          <h3>📄 Upload</h3>
+          <ul class="list-left">
+            <li>Arraste PDFs, DOCX, CSV ou TXT</li>
+            <li class="blue">Indexação automática em tempo real</li>
+            <li class="duo">Feedback de progresso por arquivo</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card card-accent duo" style="text-align:left;padding:20px;">
+          <h3>📊 Painel</h3>
+          <ul class="list-left">
+            <li>Status do servidor e Ollama</li>
+            <li class="blue">Total de documentos na base</li>
+            <li class="duo">Lista de fontes com contagem de chunks</li>
+            <li>Botão para limpar base</li>
+            <li>Botão "Indexar PDFs" (ingestão em massa)</li>
+          </ul>
+        </div>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px;margin-top:8px;text-align:center;">
+          <p style="font-size:13px;">🧠 Interface responsiva (mobile + desktop)</p>
+          <p style="font-size:13px;">🎨 Tema escuro corporativo</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: RESULTADOS -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>📊 Resultados</h2>
+    <div class="grid-2" style="margin-top:8px;">
+      <div class="chart-container">
+        <canvas id="resultChart"></canvas>
+      </div>
+      <div>
+        <div class="grid-2" style="gap:12px;">
+          <div class="card"><div class="metric"><div class="number">30</div><div class="label">PDFs Indexados</div></div></div>
+          <div class="card"><div class="metric"><div class="number blue">3</div><div class="label">Categorias</div></div></div>
+          <div class="card"><div class="metric"><div class="number">10</div><div class="label">Notas Fiscais</div></div></div>
+          <div class="card"><div class="metric"><div class="number duo">10</div><div class="label">Orçamentos</div></div></div>
+          <div class="card"><div class="metric"><div class="number">10</div><div class="label">Boletos</div></div></div>
+          <div class="card"><div class="metric"><div class="number blue">768d</div><div class="label">Embeddings</div></div></div>
+        </div>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px;padding:12px;margin-top:8px;">
+          <p style="font-size:13px;">✅ Pipeline E2E validado — ingestão → retrieval → geração com fontes</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 16: PRÓXIMOS PASSOS -->
+<div class="slide">
+  <div class="slide-content">
+    <h2>🚀 Próximos Passos</h2>
+    <div class="grid-3 animate-stagger" style="margin-top:8px;">
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div class="icon">⚡</div>
+        <h4>Otimização</h4>
+        <p>Chunking dinâmico por tipo de documento<br>Melhorias no prompt do LLM</p>
+      </div>
+      <div class="card card-accent blue">
+        <div class="icon">📡</div>
+        <h4>Fontes Externas</h4>
+        <p>Conectores para APIs, e-mail,<br>Google Drive, SharePoint</p>
+      </div>
+      <div class="card card-accent duo">
+        <div class="icon">🔐</div>
+        <h4>Autenticação</h4>
+        <p>Controle de acesso por usuário<br>RBAC para documentos sensíveis</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#0055FF;">
+        <div class="icon">📈</div>
+        <h4>Reranking</h4>
+        <p>Cross-encoder para melhorar<br>precisão do retrieval</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#FF6B00;">
+        <div class="icon">🗣️</div>
+        <h4>Multi-agente</h4>
+        <p>Agentes especializados por tipo<br>de documento ou departamento</p>
+      </div>
+      <div class="card card-accent" style="border-top-color:#0055FF;">
+        <div class="icon">📱</div>
+        <h4>Mobile</h4>
+        <p>App iOS/Android para consultas<br>em campo via voz</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: OBRIGADO -->
+<div class="slide">
+  <div class="slide-content" style="text-align:center;">
+    <div class="animate-scale">
+      <div style="font-size:clamp(48px,8vw,80px);margin-bottom:16px;">🙏</div>
+      <h1 class="slide-title">Obrigado!</h1>
+      <div style="font-size:clamp(20px,2.5vw,36px);margin-top:8px;font-weight:800;letter-spacing:.08em;">
+        <span style="color:var(--color-primary);">DATA</span> <span style="color:var(--color-blue);">SQUAD</span>
+      </div>
+      <p class="slide-subtitle" style="margin-top:12px;">RAG Corporativo — Documentação e código disponíveis</p>
+      <div style="margin-top:32px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:16px 24px;">
+          <p style="font-size:13px;">🌐 <strong>Web UI:</strong> localhost:8000</p>
+          <p style="font-size:13px;">📘 <strong>API:</strong> localhost:8000/docs</p>
+          <p style="font-size:13px;">🦙 <strong>Ollama:</strong> localhost:11434</p>
+        </div>
+      </div>
+      <p style="margin-top:24px;color:var(--color-text-muted);font-size:14px;">Stack: Python 3.14 · LangChain · ChromaDB · Ollama · FastAPI</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <span class="slide-counter"><span id="current">1</span> / <span id="total"></span></span>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = total;
+
+function showSlide(n) {
+  if (n < 1) n = 1;
+  if (n > total) n = total;
+  current = n;
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    s.classList.toggle('active', i === n - 1);
+  });
+  document.getElementById('current').textContent = n;
+  document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-controls') && !e.target.closest('.card')) nextSlide();
+});
+
+showSlide(1);
+
+// Charts
+const chartOpts = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#8b8fa7', font: { size: 11 } } } },
+  scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8b8fa7' } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8b8fa7' } } }
+};
+
+// Embedding chart
+new Chart(document.getElementById('embedChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Dimensão 1', 'Dimensão 2', 'Dimensão 3', 'Dimensão 4', 'Dimensão 5', 'Dimensão 6'],
+    datasets: [
+      { label: '"nota fiscal"', data: [0.92, 0.45, 0.78, 0.31, 0.88, 0.52], borderColor: '#FF6B00', backgroundColor: 'rgba(255,107,0,0.1)', borderWidth: 2, pointBackgroundColor: '#FF6B00' },
+      { label: '"faturamento"', data: [0.85, 0.62, 0.71, 0.28, 0.91, 0.44], borderColor: '#0055FF', backgroundColor: 'rgba(0,85,255,0.1)', borderWidth: 2, pointBackgroundColor: '#0055FF' },
+      { label: '"boleto"', data: [0.33, 0.88, 0.29, 0.76, 0.41, 0.93], borderColor: '#FF8C38', backgroundColor: 'rgba(255,140,56,0.1)', borderWidth: 2, pointBackgroundColor: '#FF8C38' }
+    ]
+  },
+  options: { ...chartOpts, scales: { r: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { display: false }, pointLabels: { color: '#8b8fa7', font: { size: 10 } } } }, plugins: { legend: { position: 'bottom', labels: { color: '#8b8fa7', font: { size: 10 } } } } }
+});
+
+// Result chart
+new Chart(document.getElementById('resultChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Notas Fiscais', 'Orçamentos', 'Boletos'],
+    datasets: [{
+      label: 'Documentos Indexados',
+      data: [10, 10, 10],
+      backgroundColor: ['rgba(255,107,0,0.6)', 'rgba(0,85,255,0.6)', 'rgba(255,140,56,0.6)'],
+      borderColor: ['#FF6B00', '#0055FF', '#FF8C38'],
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: { ...chartOpts, plugins: { legend: { display: false } } }
+});
+</script>
+</body>
+</html>
